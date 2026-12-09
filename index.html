@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Базовые компетенции тьютора</title>
+<style>
+  :root{
+    --bg:#f6f1e7;
+    --paper:#fffdf8;
+    --card:#fffaf2;
+    --ink:#2f2a24;
+    --muted:#7a6f63;
+    --terracotta:#c0563b;
+    --terracotta-soft:#f3d9d1;
+    --green:#3f6b4f;
+    --green-soft:#dbe7dd;
+    --line:#e4d9c8;
+    --ok:#2f7d4f;
+    --bad:#b33a2b;
+    --shadow:0 6px 18px rgba(90,70,50,.10);
+    --radius:14px;
+    --gap:clamp(12px,2vw,22px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    display:flex;flex-direction:column;
+    height:100vh;overflow:hidden;
+    line-height:1.45;
+  }
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:700;line-height:1.2;}
+  header{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:10px clamp(14px,3vw,28px);
+    background:rgba(246,241,231,.92);
+    border-bottom:1px solid var(--line);
+    backdrop-filter:blur(4px);
+    z-index:20;flex:0 0 auto;
+  }
+  header .brand{font-family:Georgia,serif;font-size:clamp(13px,1.5vw,15px);color:var(--muted);}
+  header .controls{display:flex;align-items:center;gap:8px;}
+  header .counter{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:62px;text-align:center;}
+  .icon-btn{
+    border:1px solid var(--line);background:var(--paper);color:var(--ink);
+    width:36px;height:36px;border-radius:10px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:16px;transition:background .2s,border-color .2s;
+  }
+  .icon-btn:hover{background:var(--terracotta-soft);border-color:var(--terracotta);}
+  .icon-btn:focus-visible,button:focus-visible{outline:2px solid var(--terracotta);outline-offset:2px;}
+  .progress{height:4px;background:#e9dfd0;flex:0 0 auto;}
+  .progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--terracotta),var(--green));transition:width .3s ease;}
+  main{flex:1 1 auto;position:relative;overflow:hidden;min-height:0;}
+  .slide{
+    position:absolute;inset:0;
+    padding:clamp(20px,4vw,44px) clamp(18px,5vw,64px) clamp(56px,8vh,90px);
+    display:flex;flex-direction:column;gap:var(--gap);
+    overflow-y:auto;overflow-x:hidden;
+    opacity:0;transform:translateX(36px);
+    pointer-events:none;
+    transition:opacity .3s ease,transform .3s ease;
+  }
+  .slide.active{opacity:1;transform:translateX(0);pointer-events:auto;}
+  .kicker{font-size:clamp(11px,1.4vw,13px);letter-spacing:.14em;text-transform:uppercase;color:var(--terracotta);font-weight:700;}
+  .slide h2{font-size:clamp(22px,3.2vw,36px);color:var(--ink);}
+  .slide h3{font-size:clamp(16px,2vw,20px);margin-bottom:6px;}
+  .lead{font-size:clamp(15px,1.8vw,18px);color:#4a4238;max-width:70ch;}
+  .muted{color:var(--muted);}
+  .mark{background:linear-gradient(transparent 58%,var(--terracotta-soft) 58%);padding:0 2px;}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:clamp(14px,2.2vw,22px);
+    position:relative;overflow:hidden;
+  }
+  .card::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:5px;background:var(--terracotta);
+  }
+  .card.green::before{background:var(--green);}
+  .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--gap);}
+  .grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--gap);}
+  ul.theses{list-style:none;display:flex;flex-direction:column;gap:10px;max-width:80ch;}
+  ul.theses li{padding-left:26px;position:relative;font-size:clamp(14px,1.7vw,17px);}
+  ul.theses li::before{content:"◆";position:absolute;left:0;top:0;color:var(--terracotta);font-size:.8em;}
+  .tag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;background:var(--green-soft);color:var(--green);font-weight:600;margin-bottom:8px;}
+  .tag.t{background:var(--terracotta-soft);color:var(--terracotta);}
+  .hint{font-size:13px;color:var(--muted);font-style:italic;}
+  footer.nav{
+    position:absolute;left:0;right:0;bottom:0;
+    display:flex;align-items:center;justify-content:center;gap:14px;
+    padding:10px;background:linear-gradient(transparent,rgba(246,241,231,.9));
+    z-index:15;
+  }
+  .nav-btn{
+    border:1px solid var(--line);background:var(--paper);color:var(--ink);
+    padding:9px 18px;border-radius:999px;cursor:pointer;font-size:14px;font-weight:600;
+    transition:background .2s,border-color .2s,transform .1s;
+    box-shadow:var(--shadow);
+  }
+  .nav-btn:hover{background:var(--terracotta-soft);border-color:var(--terracotta);}
+  .nav-btn:active{transform:scale(.97);}
+  .nav-btn[disabled]{opacity:.4;cursor:default;}
+
+  /* title slide */
+  .title-slide{justify-content:center;align-items:flex-start;gap:18px;}
+  .title-slide .big{font-size:clamp(30px,5vw,54px);}
+  .meta{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:clamp(13px,1.6vw,15px);color:var(--muted);}
+  .meta b{color:var(--ink);font-weight:600;}
+  .keys{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+  kbd{
+    font-family:inherit;font-size:12px;background:var(--paper);border:1px solid var(--line);
+    border-bottom-width:2px;border-radius:6px;padding:2px 8px;color:var(--ink);
+  }
+
+  /* accordion */
+  .acc{display:flex;flex-direction:column;gap:8px;max-width:820px;}
+  .acc-item{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);}
+  .acc-head{
+    width:100%;text-align:left;background:none;border:0;cursor:pointer;
+    padding:12px 16px;font-size:clamp(14px,1.7vw,16px);font-weight:700;
+    display:flex;justify-content:space-between;gap:12px;color:var(--ink);font-family:inherit;
+  }
+  .acc-head:hover{background:var(--terracotta-soft);}
+  .acc-head .chev{transition:transform .25s;color:var(--terracotta);}
+  .acc-head[aria-expanded="true"] .chev{transform:rotate(90deg);}
+  .acc-body{max-height:0;overflow:hidden;transition:max-height .3s ease;padding:0 16px;}
+  .acc-body p{font-size:14px;color:#4a4238;padding:0 0 14px;}
+
+  /* reveal cards */
+  .reveal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;}
+  .reveal{border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:var(--shadow);overflow:hidden;}
+  .reveal button{
+    width:100%;text-align:left;border:0;background:none;cursor:pointer;
+    padding:14px 16px;font-family:inherit;color:var(--ink);
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    font-weight:700;font-size:15px;
+  }
+  .reveal button:hover{background:var(--terracotta-soft);}
+  .reveal button .plus{color:var(--terracotta);font-weight:800;}
+  .reveal .body{max-height:0;overflow:hidden;transition:max-height .3s ease;background:#fdf6ee;}
+  .reveal .body p{padding:12px 16px;font-size:14px;color:#4a4238;border-top:1px dashed var(--line);}
+
+  /* sorting */
+  .sort-wrap{display:flex;flex-direction:column;gap:14px;max-width:820px;}
+  .sort-item{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px 16px;box-shadow:var(--shadow);}
+  .sort-item .stmt{font-size:15px;margin-bottom:10px;}
+  .sort-btns{display:flex;gap:8px;flex-wrap:wrap;}
+  .sort-btns button{
+    border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 14px;
+    cursor:pointer;font-size:13px;font-weight:600;color:var(--ink);font-family:inherit;
+    transition:background .2s;
+  }
+  .sort-btns button:hover{background:var(--terracotta-soft);}
+  .sort-item .fb{font-size:13px;margin-top:8px;min-height:18px;}
+  .sort-item.correct{border-color:var(--ok);background:#eef7f1;}
+  .sort-item.correct .fb{color:var(--ok);}
+  .sort-item.wrong{border-color:var(--bad);background:#fbeeec;}
+  .sort-item.wrong .fb{color:var(--bad);}
+  .sort-item.done .sort-btns button{opacity:.5;pointer-events:none;}
+
+  /* segment tabs */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+  .tabs button{
+    border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 18px;
+    cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;color:var(--ink);
+  }
+  .tabs button[aria-selected="true"]{background:var(--terracotta);color:#fff;border-color:var(--terracotta);}
+  .tabpanel{display:none;font-size:15px;color:#4a4238;}
+  .tabpanel.active{display:block;}
+
+  /* quiz */
+  .quiz{max-width:820px;display:flex;flex-direction:column;gap:14px;}
+  .quiz .qtext{font-size:clamp(15px,1.9vw,18px);font-weight:600;}
+  .quiz .opts{display:flex;flex-direction:column;gap:8px;}
+  .quiz .opts button{
+    text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:10px;
+    padding:10px 14px;cursor:pointer;font-family:inherit;font-size:14px;color:var(--ink);
+    transition:background .2s;
+  }
+  .quiz .opts button:hover{background:var(--terracotta-soft);}
+  .quiz .opts button.ok{background:#eef7f1;border-color:var(--ok);color:var(--ok);font-weight:700;}
+  .quiz .opts button.no{background:#fbeeec;border-color:var(--bad);color:var(--bad);}
+  .quiz .exp{font-size:14px;color:#4a4238;min-height:22px;background:#fdf6ee;border-radius:10px;padding:10px 14px;}
+  .quiz .exp:empty{display:none;}
+
+  /* flip cards */
+  .flip-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+  .flip-tools button{
+    border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 16px;
+    cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;color:var(--ink);
+  }
+  .flip-tools button:hover{background:var(--terracotta-soft);}
+  .flip-count{font-size:13px;color:var(--muted);margin-left:auto;}
+  .flip-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;
+  }
+  .flip{perspective:1000px;height:170px;}
+  .flip .inner{
+    position:relative;width:100%;height:100%;transform-style:preserve-3d;
+    transition:transform .45s ease;cursor:pointer;border-radius:var(--radius);
+  }
+  .flip.flipped .inner{transform:rotateY(180deg);}
+  .face{
+    position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--radius);
+    border:1px solid var(--line);box-shadow:var(--shadow);
+    padding:14px 16px;display:flex;flex-direction:column;justify-content:center;gap:6px;
+    overflow:hidden;
+  }
+  .front{background:var(--paper);}
+  .front .term{font-family:Georgia,serif;font-weight:700;font-size:clamp(15px,1.8vw,18px);}
+  .front .lbl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--terracotta);font-weight:700;}
+  .back{background:var(--green-soft);transform:rotateY(180deg);border-color:#c3d6c7;}
+  .back p{font-size:13px;color:#2c4436;overflow-y:auto;max-height:100%;}
+  .flip .inner:focus-visible{outline:2px solid var(--terracotta);outline-offset:3px;}
+
+  /* checklist */
+  ul.check{list-style:none;display:flex;flex-direction:column;gap:10px;max-width:760px;}
+  ul.check li{position:relative;padding-left:34px;font-size:clamp(14px,1.7vw,17px);}
+  ul.check li::before{
+    content:"✓";position:absolute;left:0;top:-1px;width:22px;height:22px;border-radius:6px;
+    background:var(--green-soft);color:var(--green);display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:800;
+  }
+  .source{font-size:12px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px;margin-top:auto;}
+
+  @media (max-width:560px){
+    .slide{padding-bottom:70px;}
+    .flip{height:190px;}
+    header .brand{display:none;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;animation:none !important;}
+    .slide{transform:none;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Базовые компетенции тьютора</div>
+  <div class="controls">
+    <span class="counter" id="counter">1 / 12</span>
+    <button class="icon-btn" id="fsBtn" aria-label="Полный экран" title="Полный экран (F)">⛶</button>
+  </div>
+</header>
+<div class="progress"><i id="bar"></i></div>
+<main id="main">
+
+  <!-- 1 TITLE -->
+  <section class="slide title-slide active" data-slide="0">
+    <span class="kicker">Лекция · Раздел I</span>
+    <h1 class="big">Базовые компетенции тьютора</h1>
+    <p class="lead">Инвариантное профессиональное ядро тьюторской деятельности: диагностика, проектирование, коммуникация, рефлексия, организация среды и самообразование.</p>
+    <div class="meta">
+      <span><b>Аудитория:</b> вуз, 4 курс педагогического направления</span>
+      <span><b>Источник:</b> учебное пособие «Базовые компетенции тьютора», разд. I</span>
+    </div>
+    <div class="keys">
+      <span class="muted">Управление:</span>
+      <kbd>←</kbd><kbd>→</kbd><kbd>Пробел</kbd><kbd>PageUp / PageDown</kbd><kbd>Home / End</kbd><kbd>F</kbd>
+    </div>
+    <p class="hint">Нажимайте на карточки и кнопки — слайды интерактивные. Ошибки не наказываются: можно попробовать снова.</p>
+  </section>
+
+  <!-- 2 CONCEPT FRAME -->
+  <section class="slide" data-slide="1">
+    <span class="kicker">1.1 · Концептуальная рамка</span>
+    <h2>Зачем нужны базовые компетенции</h2>
+    <ul class="theses">
+      <li>Это <span class="mark">«минимум профессионализма»</span>: без него возможны отдельные техники, но не целостная логика сопровождения — от запроса до результата и рефлексивной коррекции.</li>
+      <li>Компетенции соотносятся с ФГОС ВО и профстандартом «Специалист в области воспитания» (обобщённая трудовая функция «Тьюторское сопровождение обучающихся»).</li>
+      <li>Это не «перечень желательных качеств», а <span class="mark">описание реальных способов профессионального действия</span>, которые можно наблюдать, развивать, фиксировать в продукте и оценивать по критериям.</li>
+      <li>Компетентность обнаруживается <span class="mark">в деятельности</span>: в действии, выборе, решении, продукте — и потому может быть предметом диагностики и роста.</li>
+    </ul>
+    <div class="card green">
+      <h3>Смена акцента</h3>
+      <p>Тьютор не «ведёт по маршруту», а создаёт условия, в которых маршрут становится осознанным и управляемым самим тьюторантом. Педагогическое воздействие переносится с управления процессом на поддержку становления субъекта собственной образовательной траектории.</p>
+    </div>
+  </section>
+
+  <!-- 3 THREE LEVELS + TERMS: accordion -->
+  <section class="slide" data-slide="2">
+    <span class="kicker">1.1 · Оценивание и термины</span>
+    <h2>Три уровня описания компетенции</h2>
+    <p class="hint">Нажмите на уровень, чтобы раскрыть его содержание. Открыт только один уровень за раз.</p>
+    <div class="acc" id="accLevels">
+      <div class="acc-item">
+        <button class="acc-head" aria-expanded="false"><span>Уровень 1. Смысл и сущность действия</span><span class="chev">›</span></button>
+        <div class="acc-body"><p>Что именно делает тьютор и зачем: профессиональное действие в его образовательном смысле, а не набор техник.</p></div>
+      </div>
+      <div class="acc-item">
+        <button class="acc-head" aria-expanded="false"><span>Уровень 2. Инструменты и технологии</span><span class="chev">›</span></button>
+        <div class="acc-body"><p>Чем тьютор пользуется на практике: интервью, диагностическая карта, дорожная карта, рефлексивный дневник, протокол тьюториала и др.</p></div>
+      </div>
+      <div class="acc-item">
+        <button class="acc-head" aria-expanded="false"><span>Уровень 3. Продукт и индикаторы</span><span class="chev">›</span></button>
+        <div class="acc-body"><p>Что производится и по каким критериям видно, что компетенция сформирована: продукты деятельности и наблюдаемые индикаторы.</p></div>
+      </div>
+    </div>
+    <p class="lead">Такой формат сближает теорию, практику и оценочные процедуры и делает компетенции «рабочими», а не декларативными. По А.Г. Сергееву, компетентность требует более «тонкой» индивидуальной оценки и не сводится к «квантованию» знания отметкой.</p>
+  </section>
+
+  <!-- 4 TERMS: segment tabs -->
+  <section class="slide" data-slide="3">
+    <span class="kicker">1.1 · Терминологическое уточнение</span>
+    <h2>Траектория, маршрут, ИОМ</h2>
+    <p class="hint">Переключайте вкладки — сравните три понятия.</p>
+    <div class="tabs" role="tablist" aria-label="Понятия">
+      <button role="tab" aria-selected="true" data-tab="t1">Образовательная траектория</button>
+      <button role="tab" aria-selected="false" data-tab="t2">Образовательный маршрут</button>
+      <button role="tab" aria-selected="false" data-tab="t3">ИОМ</button>
+    </div>
+    <div class="card">
+      <div class="tabpanel active" id="t1" role="tabpanel">
+        <span class="tag t">широкий контекст</span>
+        <p><b>Образовательная траектория</b> — широкий жизненно-образовательный путь обучающегося. Отвечает на вопрос «куда и зачем движется человек в образовании в целом».</p>
+      </div>
+      <div class="tabpanel" id="t2" role="tabpanel">
+        <span class="tag">конкретизация</span>
+        <p><b>Образовательный маршрут</b> — конкретизированный план продвижения с этапами и действиями. Отвечает на вопрос «какие шаги делаем в ближайшее время».</p>
+      </div>
+      <div class="tabpanel" id="t3" role="tabpanel">
+        <span class="tag t">инструмент</span>
+        <p><b>Индивидуальный образовательный маршрут (ИОМ)</b> — формализованный инструмент проектирования, сопровождения и оценки данного пути. Отвечает на вопрос «в каком документе и по каким критериям мы это фиксируем и оцениваем».</p>
+      </div>
+    </div>
+    <p class="hint">Рабочий блок: опишите для одного тьюторанта траекторию, маршрут и ИОМ. Что меняется при переходе от «траектории» к «ИОМ»?</p>
+  </section>
+
+  <!-- 5 MAP + reveal cards -->
+  <section class="slide" data-slide="4">
+    <span class="kicker">1.2 · Карта базовых компетенций</span>
+    <h2>Цикл сопровождения</h2>
+    <p class="lead">Компетенции не конкурируют между собой, а выстраиваются в цикл: <span class="mark">диагностика → проектирование → реализация в коммуникации и среде → рефлексия и оценка → саморазвитие тьютора</span>.</p>
+    <p class="hint">Нажмите на компетенцию, чтобы увидеть её назначение в цикле.</p>
+    <div class="reveal-grid" id="revealMap">
+      <div class="reveal">
+        <button aria-expanded="false"><span>Диагностическая</span><span class="plus">+</span></button>
+        <div class="body"><p>Выявляет образовательный запрос, ресурсы и дефициты, понимает контекст. Точка входа в сопровождение.</p></div>
+      </div>
+      <div class="reveal">
+        <button aria-expanded="false"><span>Проектировочная</span><span class="plus">+</span></button>
+        <div class="body"><p>Совместно конструирует ИОМ как систему целей, этапов, ресурсов и рефлексивных точек.</p></div>
+      </div>
+      <div class="reveal">
+        <button aria-expanded="false"><span>Коммуникативная</span><span class="plus">+</span></button>
+        <div class="body"><p>Ведёт диалог сопровождения, фасилитирует выбор, согласует позиции; «шов» между маршрутом и реальной средой.</p></div>
+      </div>
+      <div class="reveal">
+        <button aria-expanded="false"><span>Рефлексивная</span><span class="plus">+</span></button>
+        <div class="body"><p>Организует осмысление опыта и мониторинг динамики; удерживает субъектность на протяжении маршрута.</p></div>
+      </div>
+      <div class="reveal">
+        <button aria-expanded="false"><span>Организационно-методическая</span><span class="plus">+</span></button>
+        <div class="body"><p>Координирует взаимодействие субъектов среды, подбирает технологии и обеспечивает условия реализации ИОМ.</p></div>
+      </div>
+      <div class="reveal">
+        <button aria-expanded="false"><span>Самообразовательная (метакомпетенция)</span><span class="plus">+</span></button>
+        <div class="body"><p>Обеспечивает собственное профессиональное развитие тьютора и исследует практику; поддерживает обновление инструментов.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 DIAGNOSTIC sorting -->
+  <section class="slide" data-slide="5">
+    <span class="kicker">1.3.1 · Диагностическая компетенция</span>
+    <h2>Не контроль, а видение ситуации</h2>
+    <ul class="theses">
+      <li>Проявляется в способности выявлять запросы, потребности, ресурсы и дефициты, анализировать динамику развития.</li>
+      <li>Тьютор не сопоставляет тьюторанта с нормативом, а видит его образовательную ситуацию как целостный контекст самоопределения.</li>
+      <li>Пока запрос не прояснён — <span class="mark">маршрут невозможен</span>.</li>
+    </ul>
+    <p class="hint">Определите, к какому слою относится вопрос тьютора: «интерес/ценность» или «опыт/ресурсы».</p>
+    <div class="sort-wrap" id="sortDiag">
+      <div class="sort-item" data-answer="interest">
+        <div class="stmt">«Что для вас по-настоящему важно в обучении?»</div>
+        <div class="sort-btns">
+          <button data-cat="interest">Интерес / ценность</button>
+          <button data-cat="res">Опыт / ресурсы</button>
+        </div>
+        <div class="fb"></div>
+      </div>
+      <div class="sort-item" data-answer="res">
+        <div class="stmt">«Что у вас уже получается и на что можно опереться?»</div>
+        <div class="sort-btns">
+          <button data-cat="interest">Интерес / ценность</button>
+          <button data-cat="res">Опыт / ресурсы</button>
+        </div>
+        <div class="fb"></div>
+      </div>
+      <div class="sort-item" data-answer="interest">
+        <div class="stmt">«В какой момент учёбы вы чувствовали наибольший интерес?»</div>
+        <div class="sort-btns">
+          <button data-cat="interest">Интерес / ценность</button>
+          <button data-cat="res">Опыт / ресурсы</button>
+        </div>
+        <div class="fb"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Инструменты</h3>
+      <p>Тьюторское интервью, наблюдение и анализ продуктов, диагностическая карта/индивидуальный профиль, ресурсная матрица, карта образовательного запроса.</p>
+    </div>
+  </section>
+
+  <!-- 7 DESIGN: quiz -->
+  <section class="slide" data-slide="6">
+    <span class="kicker">1.3.2 · Проектировочная компетенция</span>
+    <h2>Совместное смыслообразование, а не «план занятий»</h2>
+    <ul class="theses">
+      <li>Конструирование ИОМ как целостной системы целей, этапов, ресурсов и рефлексивных точек.</li>
+      <li>Образовательный замысел тьюторанта сопоставляется с возможностями среды и личными ресурсами.</li>
+      <li>Проектирование всегда включает <span class="mark">точки пересмотра и коррекции</span>, иначе маршрут становится директивным планом.</li>
+    </ul>
+    <div class="quiz" id="quizDesign">
+      <div class="qtext">Кейс: обучающийся выбирает между «наукой» и «практикой». Что делает тьютор?</div>
+      <div class="opts">
+        <button data-correct="false">Даёт прямой совет, какое направление «правильнее»</button>
+        <button data-correct="true">Помогает построить два сценария (минимум/оптимум), обозначить риски, ресурсы, критерии и точку пересмотра</button>
+        <button data-correct="false">Откладывает решение, пока студент не определится сам</button>
+      </div>
+      <div class="exp"></div>
+    </div>
+    <p class="hint">Проверьте любой ИОМ по трём вопросам: есть ли точки пересмотра? понимает ли тьюторант, почему шаг ведёт к цели? есть ли критерии, по которым он сам увидит прогресс?</p>
+  </section>
+
+  <!-- 8 REFLEXIVE reveal -->
+  <section class="slide" data-slide="7">
+    <span class="kicker">1.3.3 · Рефлексивная компетенция</span>
+    <h2>Сквозной механизм сопровождения</h2>
+    <ul class="theses">
+      <li>Рефлексия — не разовое «подведение итогов», а сквозной механизм, удерживающий субъектность на протяжении маршрута.</li>
+      <li>Тьютор не «оценивает личность», а помогает оценивать <span class="mark">собственный способ действия</span> и видеть прогресс и дефициты в деятельностных категориях.</li>
+      <li>Рефлексия сопряжена с критериями и индикаторами как инструмент развития, а не контроля.</li>
+    </ul>
+    <p class="hint">Нажмите на инструмент, чтобы увидеть, как он работает.</p>
+    <div class="reveal-grid" id="revealRefl">
+      <div class="reveal">
+        <button aria-expanded="false"><span>Рефлексивный дневник</span><span class="plus">+</span></button>
+        <div class="body"><p>Регулярная фиксация решений и их оснований; позволяет увидеть причинно-следственные связи и динамику.</p></div>
+      </div>
+      <div class="reveal">
+        <button aria-expanded="false"><span>Портфолио</span><span class="plus">+</span></button>
+        <div class="body"><p>Продукты деятельности вместе с комментариями: что сделано, почему и что это показывает о прогрессе.</p></div>
+      </div>
+      <div class="reveal">
+        <button aria-expanded="false"><span>Метапознавательные вопросы</span><span class="plus">+</span></button>
+        <div class="body"><p>Что / как / зачем / что дальше — запускают осмысление, а не самообвинение.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 COMMUNICATIVE: self-check -->
+  <section class="slide" data-slide="8">
+    <span class="kicker">1.3.4 · Коммуникативная компетенция</span>
+    <h2>Диалог сопровождения вместо инструкции</h2>
+    <ul class="theses">
+      <li>Диалог на доверии, принятии и уважении автономии обучающегося; фасилитационная, а не инструктивная логика.</li>
+      <li>Тьютор не подменяет собой выбор, а создаёт пространство, где выбор становится возможным и осмысленным.</li>
+      <li>Вопрос «что выбрать?» чаще требует не ответа, а <span class="mark">выработки критериев выбора</span>.</li>
+    </ul>
+    <div class="card green">
+      <h3>Самопроверка по итогам тьюториала</h3>
+      <ul class="theses">
+        <li>Кто сформулировал решение?</li>
+        <li>Кто назвал критерии выбора?</li>
+        <li>Кто определил следующий шаг?</li>
+      </ul>
+      <p class="hint">Если везде «тьютор» — коммуникация стала директивной.</p>
+    </div>
+  </section>
+
+  <!-- 10 ORG + SELF-DEV -->
+  <section class="slide" data-slide="9">
+    <span class="kicker">1.3.5 · Организационно-методическая компетенция</span>
+    <h2>Среда, а не отдельные консультации</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Что делает тьютор</h3>
+        <ul class="theses">
+          <li>Конструирует образовательную среду сопровождения.</li>
+          <li>Координирует взаимодействие субъектов: преподаватели, психологи, администрация, внешние партнёры.</li>
+          <li>Обеспечивает условия реализации ИОМ.</li>
+        </ul>
+      </div>
+      <div class="card green">
+        <h3>Уровень устойчивой практики</h3>
+        <p>Компетенция обеспечивает переход тьюторства из «индивидуальных консультаций» в уровень устойчивой практики организации: система, регламенты, инструменты, сетевые ресурсы.</p>
+        <p class="hint">Важно различать, где тьютор организует среду, а где подменяет собой решение тьюторанта.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Самообразовательная (метакомпетенция)</h3>
+      <p>Обеспечивает собственное профессиональное развитие тьютора, исследование практики и обновление инструментов.</p>
+    </div>
+  </section>
+
+  <!-- 11 CHECK YOURSELF -->
+  <section class="slide" data-slide="10">
+    <span class="kicker">Проверь себя</span>
+    <h2>Ключевые термины</h2>
+    <p class="hint">Клик, Enter или пробел переворачивают карточку. Кнопки — «Перевернуть все» и «Сбросить».</p>
+    <div class="flip-tools">
+      <button id="flipAll">Перевернуть все</button>
+      <button id="flipReset">Сбросить</button>
+      <span class="flip-count" id="flipCount">Открыто: 0 / 10</span>
+    </div>
+    <div class="flip-grid" id="flipGrid">
+      <div class="flip" tabindex="0" aria-pressed="false"><div class="inner">
+        <div class="face front"><span class="lbl">термин</span><span class="term">Образовательная траектория</span></div>
+        <div class="face back"><p>Широкий жизненно-образовательный путь обучающегося.</p></div>
+      </div></div>
+      <div class="flip" tabindex="0" aria-pressed="false"><div class="inner">
+        <div class="face front"><span class="lbl">термин</span><span class="term">Образовательный маршрут</span></div>
+        <div class="face back"><p>Конкретизированный план продвижения с этапами и действиями.</p></div>
+      </div></div>
+      <div class="flip" tabindex="0" aria-pressed="false"><div class="inner">
+        <div class="face front"><span class="lbl">термин</span><span class="term">ИОМ</span></div>
+        <div class="face back"><p>Индивидуальный образовательный маршрут — формализованный инструмент проектирования, сопровождения и оценки пути.</p></div>
+      </div></div>
+      <div class="flip" tabindex="0" aria-pressed="false"><div class="inner">
+        <div class="face front"><span class="lbl">термин</span><span class="term">Диагностическая компетенция</span></div>
+        <div class="face back"><p>Способность выявлять запросы, потребности, ресурсы и дефициты, анализировать динамику развития.</p></div>
+      </div></div>
+      <div class="flip" tabindex="0" aria-pressed="false"><div class="inner">
+        <div class="face front"><span class="lbl">термин</span><span class="term">Проектировочная компетенция</span></div>
+        <div class="face back"><p>Способность конструировать ИОМ как целостную систему целей, этапов, ресурсов и рефлексивных точек.</p></div>
+      </div></div>
+      <div class="flip" tabindex="0" aria-pressed="false"><div class="inner">
+        <div class="face front"><span class="lbl">термин</span><span class="term">Рефлексивная компетенция</span></div>
+        <div class="face back"><p>Способность организовывать осмысление опыта и поддерживать субъектную позицию обучающегося.</p></div>
+      </div></div>
+      <div class="flip" tabindex="0" aria-pressed="false"><div class="inner">
+        <div class="face front"><span class="lbl">термин</span><span class="term">Коммуникативная компетенция</span></div>
+        <div class="face back"><p>Умение выстраивать диалог сопровождения на доверии, принятии и уважении автономии обучающегося.</p></div>
+      </div></div>
+      <div class="flip" tabindex="0" aria-pressed="false"><div class="inner">
+        <div class="face front"><span class="lbl">термин</span><span class="term">Организационно-методическая компетенция</span></div>
+        <div class="face back"><p>Способность конструировать среду сопровождения, координировать субъектов и обеспечивать условия реализации ИОМ.</p></div>
+      </div></div>
+      <div class="flip" tabindex="0" aria-pressed="false"><div class="inner">
+        <div class="face front"><span class="lbl">термин</span><span class="term">Самообразовательная метакомпетенция</span></div>
+        <div class="face back"><p>Обеспечивает собственное профессиональное развитие тьютора и исследование практики.</p></div>
+      </div></div>
+      <div class="flip" tabindex="0" aria-pressed="false"><div class="inner">
+        <div class="face front"><span class="lbl">термин</span><span class="term">Точки пересмотра</span></div>
+        <div class="face back"><p>Механизмы коррекции маршрута без «провала»: без них маршрут становится директивным планом.</p></div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- 12 CONCLUSIONS -->
+  <section class="slide" data-slide="11">
+    <span class="kicker">Выводы</span>
+    <h2>Чек-лист тьютора</h2>
+    <ul class="check">
+      <li>Базовые компетенции — деятельностное ядро профессии, а не «перечень качеств».</li>
+      <li>Компетенции образуют цикл: диагностика → проектирование → коммуникация и среда → рефлексия и оценка → саморазвитие.</li>
+      <li>Диагностика — точка входа: пока запрос не прояснён, маршрут невозможен.</li>
+      <li>В ИОМ обязательны точки пересмотра и критерии, по которым тьюторант сам видит прогресс.</li>
+      <li>Рефлексия и коммуникация удерживают субъектность: тьютор организует условия, а не подменяет выбор.</li>
+    </ul>
+    <p class="source">Источник: учебное пособие «Базовые компетенции тьютора», раздел I (пп. 1.1–1.3.5).</p>
+  </section>
+
+</main>
+<footer class="nav">
+  <button class="nav-btn" id="prevBtn" aria-label="Предыдущий слайд">← Назад</button>
+  <button class="nav-btn" id="nextBtn" aria-label="Следующий слайд">Вперёд →</button>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  const slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  const total = slides.length;
+  let cur = 0;
+  const counter = document.getElementById("counter");
+  const bar = document.getElementById("bar");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const main = document.getElementById("main");
+
+  function go(n){
+    if(n < 0) n = 0;
+    if(n > total - 1) n = total - 1;
+    if(n === cur) { updateChrome(); return; }
+    slides[cur].classList.remove("active");
+    cur = n;
+    slides[cur].classList.add("active");
+    slides[cur].scrollTop = 0;
+    updateChrome();
+  }
+  function updateChrome(){
+    counter.textContent = (cur + 1) + " / " + total;
+    bar.style.width = ((cur + 1) / total * 100) + "%";
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === total - 1;
+  }
+  prevBtn.addEventListener("click", function(){ go(cur - 1); this.blur(); });
+  nextBtn.addEventListener("click", function(){ go(cur + 1); this.blur(); });
+  updateChrome();
+
+  /* keyboard */
+  function isInteractive(el){
+    if(!el) return false;
+    const tag = (el.tagName || "").toLowerCase();
+    if(tag === "input" || tag === "textarea" || tag === "select") return true;
+    if(el.isContentEditable) return true;
+    if(tag === "button" || tag === "a") return true;
+    if(el.getAttribute && el.getAttribute("role") === "tab") return true;
+    return false;
+  }
+  document.addEventListener("keydown", function(e){
+    const t = e.target;
+    const inter = isInteractive(t);
+    if(e.key === "ArrowRight" || e.key === "PageDown"){
+      if(inter && e.key === "ArrowRight") return;
+      e.preventDefault(); go(cur + 1); return;
+    }
+    if(e.key === "ArrowLeft" || e.key === "PageUp"){
+      if(inter && e.key === "ArrowLeft") return;
+      e.preventDefault(); go(cur - 1); return;
+    }
+    if(e.key === "Home"){ e.preventDefault(); go(0); return; }
+    if(e.key === "End"){ e.preventDefault(); go(total - 1); return; }
+    if(e.key === " " || e.code === "Space"){
+      if(inter) return;
+      e.preventDefault(); go(cur + 1); return;
+    }
+    if(e.key === "f" || e.key === "F" || e.key === "а" || e.key === "А"){
+      if(inter) return;
+      e.preventDefault(); toggleFullscreen(); return;
+    }
+  });
+
+  /* fullscreen */
+  function toggleFullscreen(){
+    const el = document.documentElement;
+    const isFs = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+    if(!isFs){
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if(req){
+        try{
+          const p = req.call(el);
+          if(p && p.catch) p.catch(function(){});
+        }catch(err){}
+      }
+    } else {
+      const ex = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+      if(ex){ try{ const p = ex.call(document); if(p && p.catch) p.catch(function(){}); }catch(err){} }
+    }
+  }
+  document.getElementById("fsBtn").addEventListener("click", function(){ toggleFullscreen(); this.blur(); });
+
+  /* swipe */
+  let sx = 0, sy = 0, tracking = false;
+  main.addEventListener("touchstart", function(e){
+    if(e.touches.length !== 1) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; tracking = true;
+  }, {passive:true});
+  main.addEventListener("touchend", function(e){
+    if(!tracking) return; tracking = false;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - sx, dy = t.clientY - sy;
+    if(Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5){
+      if(dx < 0) go(cur + 1); else go(cur - 1);
+    }
+  }, {passive:true});
+
+  /* ACCORDION levels */
+  const acc = document.getElementById("accLevels");
+  acc.addEventListener("click", function(e){
+    const head = e.target.closest(".acc-head");
+    if(!head) return;
+    const item = head.parentElement;
+    const body = item.querySelector(".acc-body");
+    const open = head.getAttribute("aria-expanded") === "true";
+    Array.prototype.forEach.call(acc.querySelectorAll(".acc-head"), function(h){
+      h.setAttribute("aria-expanded", "false");
+      h.parentElement.querySelector(".acc-body").style.maxHeight = "0px";
+    });
+    if(!open){
+      head.setAttribute("aria-expanded", "true");
+      body.style.maxHeight = body.scrollHeight + "px";
+    }
+    head.blur();
+  });
+
+  /* TABS */
+  const tablist = document.querySelector(".tabs");
+  if(tablist){
+    tablist.addEventListener("click", function(e){
+      const btn = e.target.closest("button[role='tab']");
+      if(!btn) return;
+      Array.prototype.forEach.call(tablist.querySelectorAll("button[role='tab']"), function(b){
+        b.setAttribute("aria-selected", "false");
+      });
+      btn.setAttribute("aria-selected", "true");
+      const id = btn.getAttribute("data-tab");
+      document.querySelectorAll(".tabpanel").forEach(function(p){
+        p.classList.toggle("active", p.id === id);
+      });
+      btn.blur();
+    });
+  }
+
+  /* REVEAL cards */
+  function bindReveal(containerId){
+    const box = document.getElementById(containerId);
+    if(!box) return;
+    box.addEventListener("click", function(e){
+      const btn = e.target.closest(".reveal > button");
+      if(!btn) return;
+      const reveal = btn.parentElement;
+      const body = reveal.querySelector(".body");
+      const open = btn.getAttribute("aria-expanded") === "true";
+      if(open){
+        btn.setAttribute("aria-expanded", "false");
+        body.style.maxHeight = "0px";
+      } else {
+        btn.setAttribute("aria-expanded", "true");
+        body.style.maxHeight = body.scrollHeight + "px";
+      }
+      btn.blur();
+    });
+  }
+  bindReveal("revealMap");
+  bindReveal("revealRefl");
+
+  /* SORTING diag */
+  const sortDiag = document.getElementById("sortDiag");
+  sortDiag.addEventListener("click", function(e){
+    const btn = e.target.closest("button[data-cat]");
+    if(!btn) return;
+    const item = btn.closest(".sort-item");
+    if(item.classList.contains("done")) return;
+    const correct = item.getAttribute("data-answer");
+    const fb = item.querySelector(".fb");
+    if(btn.getAttribute("data-cat") === correct){
+      item.classList.add("correct", "done");
+      fb.textContent = "Верно! Это вопрос этого слоя.";
+    } else {
+      item.classList.add("wrong");
+      fb.textContent = "Не совсем: посмотрите на смысл вопроса и попробуйте другой вариант.";
+      setTimeout(function(){ item.classList.remove("wrong"); }, 1200);
+    }
+    btn.blur();
+  });
+
+  /* QUIZ design */
+  const quiz = document.getElementById("quizDesign");
+  quiz.addEventListener("click", function(e){
+    const btn = e.target.closest("button[data-correct]");
+    if(!btn) return;
+    const ok = btn.getAttribute("data-correct") === "true";
+    const exp = quiz.querySelector(".exp");
+    if(ok){
+      btn.classList.add("ok");
+      exp.textContent = "Верно. Тьютор помогает построить сценарии и точки пересмотра — это снижает тревожность выбора и делает решение управляемым.";
+    } else {
+      btn.classList.add("no");
+      exp.textContent = "Нет. Прямой совет подменяет субъектность, а откладывание не создаёт критериев выбора. Тьютор помогает выработать критерии и сценарии.";
+    }
+    btn.blur();
+  });
+
+  /* FLIP cards */
+  const flipGrid = document.getElementById("flipGrid");
+  const flipCount = document.getElementById("flipCount");
+  const flips = Array.prototype.slice.call(flipGrid.querySelectorAll(".flip"));
+
+  function updateFlipCount(){
+    const open = flips.filter(function(f){ return f.classList.contains("flipped"); }).length;
+    flipCount.textContent = "Открыто: " + open + " / " + flips.length;
+  }
+  function toggleFlip(f){
+    f.classList.toggle("flipped");
+    f.setAttribute("aria-pressed", f.classList.contains("flipped") ? "true" : "false");
+    updateFlipCount();
+  }
+  flips.forEach(function(f){
+    f.addEventListener("click", function(){ toggleFlip(f); });
+    f.addEventListener("keydown", function(e){
+      if(e.key === "Enter" || e.key === " "){
+        e.preventDefault();
+        toggleFlip(f);
+      }
+    });
+  });
+  document.getElementById("flipAll").addEventListener("click", function(){
+    flips.forEach(function(f){ f.classList.add("flipped"); f.setAttribute("aria-pressed", "true"); });
+    updateFlipCount();
+    this.blur();
+  });
+  document.getElementById("flipReset").addEventListener("click", function(){
+    flips.forEach(function(f){ f.classList.remove("flipped"); f.setAttribute("aria-pressed", "false"); });
+    updateFlipCount();
+    this.blur();
+  });
+  updateFlipCount();
+
+})();
+</script>
+</body>
+</html>
